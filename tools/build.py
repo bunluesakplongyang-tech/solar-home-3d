@@ -26,10 +26,49 @@ class SolarHome3DCard extends HTMLElement {
   }
   getCardSize() { return 10; }
   static getStubConfig() { return { height: 640 }; }
+  static getConfigElement() { return document.createElement("solar-home-3d-editor"); }
 }
+/* Visual editor shown in Lovelace's card picker / card editor (only "height" is a card option;
+   entities are picked inside the card's own settings menu). */
+class SolarHome3DEditor extends HTMLElement {
+  setConfig(config) {
+    this._config = Object.assign({}, config || {});
+    if (this._input && this.shadowRoot.activeElement !== this._input) this._input.value = this._config.height == null ? "" : String(this._config.height);
+  }
+  set hass(hass) { this._hass = hass; }
+  connectedCallback() {
+    if (this._input) return;
+    this.attachShadow({ mode: "open" });
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "display:flex;flex-direction:column;gap:6px;padding:4px 0;font-family:var(--paper-font-body1_-_font-family,inherit);color:var(--primary-text-color)";
+    const label = document.createElement("label");
+    label.textContent = "Card height (px or CSS length, e.g. 640 or 80vh)";
+    label.style.cssText = "font-size:13px;color:var(--secondary-text-color)";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.placeholder = "640";
+    input.style.cssText = "padding:10px 12px;border-radius:8px;border:1px solid var(--divider-color,#888);background:var(--card-background-color,transparent);color:var(--primary-text-color);font-size:15px";
+    input.value = this._config && this._config.height != null ? String(this._config.height) : "";
+    input.addEventListener("change", () => {
+      const v = input.value.trim();
+      const cfg = Object.assign({}, this._config);
+      if (v === "") delete cfg.height;
+      else cfg.height = /^\\d+(\\.\\d+)?$/.test(v) ? Number(v) : v;
+      this._config = cfg;
+      this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: cfg }, bubbles: true, composed: true }));
+    });
+    const note = document.createElement("div");
+    note.textContent = "Pick your inverter, battery, grid and EV sensors inside the card: open it, then use the \u2699 menu \u2192 Entity settings.";
+    note.style.cssText = "font-size:12px;color:var(--secondary-text-color)";
+    wrap.append(label, input, note);
+    this.shadowRoot.appendChild(wrap);
+    this._input = input;
+  }
+}
+customElements.define("solar-home-3d-editor", SolarHome3DEditor);
 customElements.define("solar-home-3d", SolarHome3DCard);
 window.customCards = window.customCards || [];
-window.customCards.push({ type: "solar-home-3d", name: "Solar Home 3D", description: "Animated 3D solar house dashboard - pick your own inverter/battery/grid/EV entities.", preview: false });
+window.customCards.push({ type: "solar-home-3d", name: "Solar Home 3D", description: "Animated 3D solar house dashboard - pick your own inverter/battery/grid/EV entities.", preview: false, documentationURL: "https://github.com/bunluesakplongyang-tech/solar-home-3d" });
 console.info("%%c SOLAR-HOME-3D %%c v%(ver)s ", "color:#fff;background:#2e7d32;font-weight:700", "color:#2e7d32");
 """ % {"ver": ver, "html": json.dumps(html, ensure_ascii=False).replace("</script", "<\\/script")}
 (root / "dist").mkdir(exist_ok=True)
