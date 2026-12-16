@@ -6,7 +6,7 @@
 
 An animated 3D solar-house dashboard for Home Assistant. Works with **any** inverter, battery, grid meter or EV charger: you pick the Home Assistant entities yourself. Anything you leave empty is simply not shown.
 
-*Version 1.5.0 · 10 languages: ไทย, English, 中文, Tiếng Việt, Español, Deutsch, 日本語, 한국어, Français, Bahasa Indonesia*
+*Version 1.5.1 · 10 languages: ไทย, English, 中文, Tiếng Việt, Español, Deutsch, 日本語, 한국어, Français, Bahasa Indonesia*
 
 ## Features
 - 3D house with PV, battery, load, grid (import / export) and EV energy-flow lines
@@ -34,6 +34,7 @@ An animated 3D solar-house dashboard for Home Assistant. Works with **any** inve
    type: custom:solar-home-3d
    height: 640        # optional, px or CSS length
    ```
+(You can also add it from the card picker: **Add card → Solar Home 3D**; the visual editor sets the height.)
 4. Open the card's ⚙ menu → **Entity settings** and pick your sensors.
 
 The card re-uses Home Assistant's own login, no token is needed. three.js r128 (MIT) is bundled in the card, so it works without internet access and loads no third-party scripts.
